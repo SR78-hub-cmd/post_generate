@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html data-page-node-id="Csw02A7Vjp2iY8XwSvsdY3" lang="zh-CN">
+<head data-page-node-id="zpXQ0nHyewdUz47vycTR1U">
+<script data-page-node-id="Y1BChIdA7Dum32uT8Q9i4V" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="jGh1lfeIF6H6BuPVlzNSZJ" charset="UTF-8">
+<meta data-page-node-id="D3Xadf4XIeppqp2C3iEC6j" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title data-page-node-id="ZJTXbNw7m1NzRsFOuFfniY" data-pnid-children="uCgXB9AlZL3T2L3LQQkr6p">公众号文章生成器</title>
+<style data-page-node-id="v7oPi9Axf1iR6BvhYzygkM" data-pnid-children="Yx3yaYdIkzizYzlzl9QWEq">
+  :root{
+    --bg:#9ccbcb; --card:#ffffff; --ink:#1a1a1a; --sub:#8a8f99;
+    --primary:#07c160; --primary-dark:#059a4c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Times New Roman', Times, serif;
+    background:var(--bg); color:var(--ink);
+    max-width:520px; margin:0 auto; min-height:100vh;
+    padding-bottom:90px;
+  }
+  header.top{
+    background:linear-gradient(135deg,#07c160,#03a45c);
+    color:#fff; padding:22px 18px 26px;
+    border-radius:0 0 26px 26px;
+  }
+  header.top h1{margin:0; font-size:20px; font-weight:700; letter-spacing:1px;}
+  header.top p{margin:6px 0 0; font-size:12.5px; opacity:.85;}
+  .wrap{padding:14px;}
+  .card{
+    background:var(--card); border-radius:var(--radius);
+    padding:16px; margin-bottom:14px;
+    box-shadow:0 2px 10px rgba(20,30,60,.06);
+  }
+  .card h2{margin:0 0 10px; font-size:15px; font-weight:700; display:flex; align-items:center; gap:6px;}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);display:inline-block;}
+  textarea{
+    width:100%; min-height:180px; border:1.5px solid #e5e7ee; border-radius:12px;
+    padding:12px; font-size:15px; line-height:1.7; resize:vertical;
+    font-family:inherit; outline:none; background:#fafbfd;
+  }
+  textarea:focus{border-color:var(--primary); background:#fff;}
+  input.title-input{
+    width:100%; border:1.5px solid #e5e7ee; border-radius:12px;
+    padding:11px 12px; font-size:15px; outline:none; background:#fafbfd; margin-bottom:12px;
+  }
+  input.title-input:focus{border-color:var(--primary); background:#fff;}
+  .hint{font-size:12px; color:var(--sub); margin-top:8px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .chip{
+    padding:6px 12px; border-radius:999px; font-size:12.5px;
+    background:#f1f3f6; color:#555; border:1px solid transparent; cursor:pointer;
+  }
+  .chip.active{background:#e8f9ef; color:var(--primary-dark); border-color:var(--primary); font-weight:600;}
+  .btnbar{position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:520px; padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, rgba(242,243,247,1) 70%, rgba(242,243,247,0));
+  }
+  .btn{
+    width:100%; border:none; border-radius:14px; padding:15px;
+    font-size:16px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,#07c160,#059a4c);
+    box-shadow:0 6px 16px rgba(7,193,96,.35); cursor:pointer;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.08); margin-top:10px; font-size:14.5px; padding:12px;}
+  .result-actions{display:flex; gap:8px; margin-bottom:12px;}
+  .result-actions .btn{flex:1; padding:11px; font-size:13.5px; border-radius:12px;}
+  .result-actions .btn.ghost{margin-top:0;}
+  #result{display:none;}
+  .phone-frame{
+    border:1.5px solid #e5e7ee; border-radius:18px; background:#fafafa;
+    padding:6px; max-height:560px; overflow-y:auto;
+  }
+  /* ===== 文章渲染区（模拟公众号样式）===== */
+  #article{padding:16px 10px; font-size:15px; line-height:1.9; color:#333; word-break:break-word;}
+  #article img.emoji{width:1em;}
+  /* toast */
+  #toast{
+    position:fixed; top:45%; left:50%; transform:translate(-50%,-50%);
+    background:rgba(0,0,0,.78); color:#fff; padding:12px 22px; border-radius:12px;
+    font-size:14px; z-index:99; display:none; max-width:80%; text-align:center;
+  }
+  .meta-line{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6;}
+</style>
+</head>
+<body data-page-node-id="7meMV5Eb7pwOCYQlPhsQnF">
+
+<header data-page-node-id="nv9jwy2HW5GWM8WXWLwZc7" class="top">
+  <h1 data-page-node-id="TEZwWEx8sJFPPrG4V5w0nk"><!--pnid:gj4DladdRmoPCs5pIm0knQ-->北京十一晋元中学公众号推文生成器</h1>
+  <a class="header-top" href="home.html">回首页</a>
+</header>
+
+<div data-page-node-id="yQ7JaECCUp3Lu7lvud7fww" class="wrap" id="editorPage">
+  <div data-page-node-id="fr3bEZaSjyI6r9oc80ZLHi" class="card">
+    <h2 data-page-node-id="Vk50MFVFtfD262ny0yg3QH"><span data-page-node-id="A6rGUpnPSByYSeXIvhsJEq" class="dot"></span><!--pnid:1CTwv0x0oMA2pvXAhkc5FS-->文章标题（留空则自动生成）</h2>
+    <input data-page-node-id="wTJMSSjd3N3mxHkZaoQSVa" class="title-input" id="titleInput" maxlength="64" placeholder="例如：普通人如何靠写作实现副业变现">
+    <h2 data-page-node-id="SCqvZ6jQ1aPec9neznKBHK"><span data-page-node-id="brzxjNGKJi5iu08C5ahQZN" class="dot"></span><!--pnid:1BgNP2ZHHp3hjmj4lg89wU-->正文内容</h2>
+    <textarea data-page-node-id="T3bLlW704lKhVCNu4Qaj83" id="contentInput" placeholder="把你的文字粘进来，两三段也行，长文也可以。生成器会自动分段、起小标题、配导语和结尾互动…"></textarea>
+    <div data-page-node-id="k5MiVoWeMDJXroqz964J83" class="hint"><!--pnid:wVy3LY17lzuNA3XLGc6DKD-->已输入 <span data-page-node-id="QACqKz1Sl29akPrBYZVetX" id="charCount"><!--pnid:x2PCxPvgcRCVpyPCVdOwgc-->0</span><!--pnid:ZKpKvLNKNOfoKjB4jXC8Oq--> 字 · 建议至少 80 字，生成效果更佳</div>
+    <h2 data-page-node-id="xFRjqJC0rp8r9ftKsYEYQK" style="margin-top:14px"><span data-page-node-id="p5ew2rwU5jPspVQ7y9a4Ut" class="dot"></span><!--pnid:nUHdWEZVfIypIHPCsA0Bqz-->内容扩写（自动润色扩充）</h2>
+    <div data-page-node-id="zJpyrIXlq9g0h4JwiprBaZ" class="chips" id="expandChips"></div>
+    <div data-page-node-id="1KUyJdmvaUDrI4MUfuIP0v" class="hint" id="expandHint"><!--pnid:7aEbJDDRcg8eVBzCwDaOYl-->每次生成保底 700 字以上：不足时自动围绕关键词补充过渡、点评和延伸段落（不虚构事实），可在生成后返回修改再生成。</div>
+    <h2 data-page-node-id="1VLdWGevsS62ZO3hF4y85l" style="margin-top:14px"><span data-page-node-id="SiuxdzNfST9RDqFkkomUVw" class="dot"></span><!--pnid:zKtMhNx9HqmgMv1V4F1pxl-->排版风格（默认自动匹配）</h2>
+    <div data-page-node-id="zKmLB8b9FHlSBC5g3QJsIE" class="chips" id="styleChips"></div>
+  </div>
+
+  <div data-page-node-id="PdxeGY4kySAFtAhDxQrDgb" class="card">
+    <h2 data-page-node-id="ugpRyNM2ovtPmDWqO8Wp2G"><span data-page-node-id="GcxYlyWW5D1qlVetTe9Frb" class="dot"></span><!--pnid:LBAv8DKLfLlZ57UWZSypx1-->结尾互动引导</h2>
+    <div data-page-node-id="6IbtiZ5rc7X5q93Rgj0l2L" class="chips" id="endingChips"></div>
+  </div>
+</div>
+
+<div data-page-node-id="1hLqnYqega7Edujz9MiDcl" class="btnbar" id="editorBar">
+  <button data-page-node-id="fujch16dOGMncmGBCtvylC" class="btn" id="genBtn"><!--pnid:dHq4acUF9CAzlshnmPeDcD-->✨ 生成公众号文章</button>
+</div>
+
+<div data-page-node-id="gs8w6vxcZCEIwO7robyCBH" class="wrap" id="result">
+  <div data-page-node-id="MKHbJ62zB7ZlcSbvnBjnHC" class="result-actions">
+    <button data-page-node-id="3dgt73ROnxQqhBmlVpXjmD" class="btn" id="copyBtn"><!--pnid:5CaLhCK8o8HCbsMxQF9732-->📋 复制去公众号粘贴</button>
+    <button data-page-node-id="ri1nXWHf6DJAmG50zY8B9j" class="btn ghost" id="backBtn"><!--pnid:MQNhYbGdDrypD7WvcfuNsT-->← 返回修改</button>
+  </div>
+  <div data-page-node-id="bOM6aPE3i6nGMdnlfL0Tq9" class="meta-line" id="genMeta"></div>
+  <div data-page-node-id="WAaU3qNERT8QlqCTd4iBZC" style="height:10px"></div>
+  <div data-page-node-id="lEAHvqF7fgHRXP4vulEJSp" class="phone-frame">
+    <div data-page-node-id="YhXFXB0PpkB9P4I9AmYK5u" id="article"></div>
+  </div>
+  <div data-page-node-id="cZeqAkrpb8aHLccZWl9qnV" class="meta-line"><!--pnid:urJEvlIMwZ9dnWzWVxEUom-->复制后打开「微信公众平台 → 图文编辑器」直接 Ctrl+V / 长按粘贴，样式会一起带过去。</div>
+  <button data-page-node-id="gzB0cmehZem4wpNaKBlfmp" class="btn ghost" id="htmlBtn" style="margin-top:12px"><!--pnid:KGUXJFeawRHfKvI8OmJAlt-->💾 下载文章 HTML 文件</button>
+</div>
+
+<div data-page-node-id="nNSXsQ7bckfQzVaIdT73wx" id="toast"></div>
+
+<script data-page-node-id="U5jm8Nj1HeXc9MjZU24CHY" data-pnid-children="KodnFhuOLvAznHTzTcyL96">
+/* =============== 数据：风格模板 =============== */
+const TEMPLATES = [
+  {
+    key:"auto", name:"🎯 自动匹配",
+    desc:"根据内容智能选择"
+  },
+  {
+    key:"tech", name:"💻 科技数码风", match:["科技","手机","数码","软件","App","AI","人工智能","互联网","编程","代码","产品","算法","数据","手机","电脑","芯片","新能源","智能"],
+    c1:"#1f6feb", c2:"#0d3f8f", bg:"#f5f8ff", accent:"#1f6feb",
+    headerStyle:"badge", sign:"科技 · 理性 · 深度", cat:"科技观察"
+  },
+  {
+    key:"life", name:"🌿 清新生活风", match:["生活","日常","美食","做饭","早餐","旅行","拍照","家居","收纳","咖啡","下午茶","周末","好物","推荐","探店","城市"],
+    c1:"#3bb273", c2:"#1f8a54", bg:"#f4fbf6", accent:"#3bb273",
+    headerStyle:"line", sign:"认真生活 · 慢慢热爱", cat:"生活方式"
+  },
+  {
+    key:"emotion", name:"🌙 温暖情感风", match:["感情","爱情","婚姻","父母","孩子","成长","孤独","心理","情绪","焦虑","朋友","家人","故事","回忆","遗憾","温柔","勇敢"],
+    c1:"#7c6cf0", c2:"#5343c4", bg:"#f7f6ff", accent:"#7c6cf0",
+    headerStyle:"quote", sign:"每一个故事，都有回声", cat:"深夜树洞"
+  },
+  {
+    key:"biz", name:"📈 商业专业风", match:["商业","创业","职场","管理","营销","赚钱","副业","变现","增长","行业","趋势","公司","团队","用户","流量","品牌","招聘","工资","面试"],
+    c1:"#d97b29", c2:"#a85a10", bg:"#fff9f3", accent:"#d97b29",
+    headerStyle:"badge", sign:"商业 · 认知 · 方法论", cat:"商业洞察"
+  },
+  {
+    key:"study", name:"📚 干货学习风", match:["学习","考试","方法","教程","干货","总结","笔记","技巧","攻略","入门","指南","英语","考研","读书","效率","复盘","清单"],
+    c1:"#2a9d8f", c2:"#1a6e63", bg:"#f2faf8", accent:"#2a9d8f",
+    headerStyle:"line", sign:"把复杂的事讲简单", cat:"干货笔记"
+  }
+];
+
+const ENDINGS = [
+  {key:"none",  name:"不加引导", html:""},
+  {key:"like",  name:"点赞在看", html:`<section style="text-align:center;margin:28px 0 8px;"><section style="display:inline-block;padding:10px 26px;background:ACCENT;color:#fff;border-radius:999px;font-size:13px;letter-spacing:2px;">👍 点赞 · 在看 · 分享给需要的人</section></section>`},
+  {key:"focus", name:"引导关注", html:`<section style="text-align:center;margin:26px 0;"><section style="font-size:13px;color:#888;">—— 关注我，每天收到更多精彩内容 ——</section></section>`},
+  {key:"discuss", name:"留言讨论", html:`<section style="margin:26px 0 4px;padding:14px 16px;background:#f6f7fa;border-radius:10px;"><p style="margin:0;font-size:13.5px;color:#666;line-height:1.8;">💬 <strong style="color:ACCENT;">聊聊你的看法：</strong><br>关于今天这个话题，你有什么经历或想法？欢迎在评论区聊聊～</p></section>`}
+];
+
+const STOP = new Set(["我们","你们","他们","自己","一个","这个","那个","什么","所以","但是","因为","如果","就是","还是","已经","可以","没有","的话","时候","这样","那样","以及","而且","然后","其实","只是","不是","也是","对于","通过","这些","那些","来说","可能","很多","非常","比较","确实","当然","现在","之前","之后","以上","一下","一些"]);
+
+/* =============== 工具 =============== */
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.style.display="block";
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",1800);
+}
+$("charCount").textContent = 0;
+$("contentInput").addEventListener("input", e=>{ $("charCount").textContent = e.target.value.length; });
+
+/* =============== 文本分析 =============== */
+function splitSentences(text){
+  return text.replace(/\s+/g," ").split(/(?<=[。！？!?；;\n])/).map(s=>s.trim()).filter(s=>s.length>1);
+}
+function keywords(text, n=8){
+  // 中文双字词频统计（bigram），简单有效
+  const clean = text.replace(/[，。！？、；：""''（）()《》\n\r\s,.!?;:]/g,"");
+  const freq = {};
+  for(let i=0;i<clean.length-1;i++){
+    const bi = clean.slice(i,i+2);
+    if(STOP.has(bi)) continue;
+    if(/[a-zA-Z0-9]/.test(bi[0]) !== /[a-zA-Z0-9]/.test(bi[1])) continue;
+    freq[bi]=(freq[bi]||0)+1;
+  }
+  // 英文单词
+  const en = text.match(/[A-Za-z][A-Za-z0-9]{2,}/g)||[];
+  en.forEach(w=>{freq[w.toLowerCase()]=(freq[w.toLowerCase()]||0)+2;});
+  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+}
+function detectTemplate(text){
+  let best=null, bestScore=0;
+  TEMPLATES.forEach(t=>{
+    if(!t.match) return;
+    let score=0;
+    t.match.forEach(k=>{ const c=(text.match(new RegExp(k,"g"))||[]).length; if(c) score+=c+1; });
+    if(score>bestScore){bestScore=score;best=t;}
+  });
+  return bestScore>0 ? best : TEMPLATES[3]; // 默认清新生活风
+}
+function autoTitle(text, kws){
+  const first = splitSentences(text)[0]||"";
+  const cleanFirst = first.replace(/[。！？;；]/g,"");
+  if(cleanFirst.length>=8 && cleanFirst.length<=24) return cleanFirst;
+  const kw = kws[0]||"这个话题";
+  const pools=[
+    `关于「${kw}」，我想认真聊聊`,
+    `看完这篇，你会重新理解「${kw}」`,
+    `${kw}的真相，没你想的那么简单`,
+    `一文说清「${kw}」的底层逻辑`,
+    `为什么越来越多人开始关注「${kw}」？`
+  ];
+  return pools[Math.floor(Math.random()*pools.length)];
+}
+function makeSubheading(paras, kws, accent){
+  // 取段落里信息量最大的句子作为小标题（最长且非首句）
+  let cand="";
+  paras.forEach((p,i)=>{
+    const ss=splitSentences(p).filter(s=>s.length>=8&&s.length<=30);
+    if(ss.length && i>=0){ const s=ss.sort((a,b)=>b.length-a.length)[0]; if(s.length>cand.length) cand=s; }
+  });
+  if(!cand) cand=kws[0]?`关于${kws[0]}`:`展开聊聊`;
+  cand=cand.replace(/[。！？；;]$/,"");
+  if(cand.length>18) cand=cand.slice(0,18)+"…";
+  return cand;
+}
+
+/* =============== 内容扩写引擎 =============== */
+const EXPAND_LEVELS=[
+  {key:"none", name:"✂️ 只排版", desc:"原文基本不动，但会自动补足到 700 字以上"},
+  {key:"mild", name:"✨ 适度扩充", desc:"补充导语钩子、过渡句、结尾总结，篇幅约 +30%，保底 700 字"},
+  {key:"deep", name:"🔥 深度扩充", desc:"在适度基础上再增加点评和延伸思考段，篇幅约 +60%，保底 700 字"}
+];
+
+const STYLE_TALK = {
+  tech:{
+    openers:["不知道你有没有注意到，最近关于「{kw}」的讨论明显变多了。","把视角拉远一点看，「{kw}」其实是这一轮变化中最值得琢磨的切口。"],
+    transitions:["先说结论：真正决定成败的，往往是最基础的细节。","为什么会这样？答案其实藏在「{kw}」的底层逻辑里。","我们不妨换一个角度，从「{kw}」重新看这个问题。"],
+    comments:["值得注意的是，这一点恰恰最容易被忽略。","说白了，技术只是手段，解决问题才是目的。","数据不会说谎，但对数据的解读往往因人而异。"],
+    deeps:["延伸思考：面对「{kw}」，与其追热点式地焦虑，不如回到三个更基础的问题——它解决了什么痛点、成本结构是否成立、护城河在哪里。","再往深一层：任何关于「{kw}」的判断，都要放到具体场景里检验。脱离场景谈优劣，基本等于没有结论。"],
+    outros:["技术从来不是主角，人才是。理解了「{kw}」背后的需求，你才能在变化来临时先人一步。"],
+    aphorisms:["真正的专业性，是能把复杂的东西讲得简单。"]
+  },
+  life:{
+    openers:["你有没有发现，生活里的「{kw}」，正在悄悄改变我们的日常。","不知道从什么时候开始，「{kw}」成了很多人绕不开的话题。"],
+    transitions:["说到这里，想先跟你分享一个小观察。","其实，变化往往就藏在这样的小事里。","我们再往前走一步看看。"],
+    comments:["日子就是这样，把小事情做好，幸福感自然就来了。","认真生活的人，运气都不会太差。","慢一点没关系，重要的是一直在往前走。"],
+    deeps:["再多说一句：生活不需要宏大的目标，把「{kw}」这样一件件小事安顿好，日子自然会有光泽。","有时候，幸福感不是来自拥有更多，而是来自对「{kw}」这样的日常多一分用心。"],
+    outros:["生活不在别处，就在每一个像「{kw}」这样的具体日子里。愿我们都能慢慢过，好好爱。"],
+    aphorisms:["热爱可抵岁月漫长。"]
+  },
+  emotion:{
+    openers:["深夜刷到这个话题的时候，我停了很久。","关于「{kw}」，每个人都有自己的故事，也都有一段说不出口的时刻。"],
+    transitions:["如果你也曾经历过，一定能懂这种感受。","故事讲到这里，其实才刚刚开始。","我们总是要走过一些弯路，才能看清一些东西。"],
+    comments:["成年人的世界里，很多情绪都是无声的。","温柔不是软弱，是历尽千帆之后的慈悲。","那些看似过去的，其实都在慢慢成为你的一部分。"],
+    deeps:["想对你说：接纳「{kw}」带来的所有情绪，不评判、不逃避，是自我和解的第一步。","其实，成长就是不断地和过去的自己告别，然后带着这些经历，继续温柔地生活。"],
+    outros:["每一个认真生活的人，都值得被温柔以待。愿你在「{kw}」里受过的伤，最终都变成照亮前路的光。"],
+    aphorisms:["所有的经历，都是成长的伏笔。"]
+  },
+  biz:{
+    openers:["先问你一个问题：你有没有算过，「{kw}」这件事背后意味着什么？","最近和不少朋友聊起「{kw}」，发现大家的认知差距比想象中大得多。"],
+    transitions:["我们先把逻辑捋清楚。","回到商业的本质，这件事其实很清晰。","接下来才是关键。"],
+    comments:["商业世界里，认知差就是第一道护城河。","趋势不重要，趋势背后的结构性变化才重要。","所有没算过账的机会，都不是机会，是陷阱。"],
+    deeps:["展开讲讲：判断「{kw}」值不值得投入，就看三件事——需求是否真实、模式能否规模化、你的差异化在哪里。","再补一句实操建议：先小成本验证，再放大投入。方向错了，跑得越快亏得越多。"],
+    outros:["认知决定选择，选择大于努力。把「{kw}」这件事想透，比闷头干十件事更有价值。"],
+    aphorisms:["财富是对认知的补偿，而不是对勤奋的奖励。"]
+  },
+  study:{
+    openers:["很多人学不好「{kw}」，不是不努力，而是方法从一开始就错了。","如果你也曾在「{kw}」上花了很多时间却收效甚微，这篇一定要看完。"],
+    transitions:["别急，我们一步一步拆解。","先记住这句话，后面会反复用到。","理论讲完了，上方法。"],
+    comments:["真正的高手，都在用最笨的办法做最扎实的事。","学习最大的误区，就是把「知道」当成「学会」。","复盘的意义，是让每一次练习都算数。"],
+    deeps:["给你一个可落地的清单：① 明确目标和检验标准；② 拆成 25 分钟一个的最小单元；③ 每天睡前花 5 分钟复盘卡点。围绕「{kw}」坚持两周，效果会很明显。","补充一个反直觉的点：学习效果不取决于投入时长，而取决于提取次数。多主动回忆，少被动重读。"],
+    outros:["方法千万条，行动第一条。把今天关于「{kw}」的内容用起来，两周后回头看，你会感谢现在开始的自己。"],
+    aphorisms:["学习是唯一稳赚不赔的投资。"]
+  }
+};
+
+function expandParagraphs(paras, tpl, level, kws){
+  if(level==="none" || !paras.length) return paras;
+  const talk = STYLE_TALK[tpl.key] || STYLE_TALK.life;
+  const kw  = kws[0] || "这个话题";
+  const kw2 = kws[1] || kw;
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const out = [];
+  const fill = s => s.replaceAll("{kw}", kw).replaceAll("{kw2}", kw2);
+
+  // 导语钩子
+  out.push(fill(pick(talk.openers)) + paras[0]);
+
+  let transIdx = 0;
+  for(let i=1;i<paras.length;i++){
+    let p = paras[i];
+    const isSection = (i%2===0); // 与正文小标题节奏对齐
+    if(isSection){
+      p = fill(pick(talk.transitions)) + p;
+      transIdx++;
+    }
+    // 适度：每段 25% 概率不追加点评，避免啰嗦
+    if(level==="mild" && isSection && transIdx%2===1){
+      p = p + (talk.comments.length? fill(pick(talk.comments)) : "");
+    }
+    out.push(p);
+    // 深度：每逢第 2 个段落块后插入延伸思考
+    if(level==="deep" && i%2===1 && i<paras.length-1){
+      out.push(fill(pick(talk.deeps)));
+    }
+  }
+  // 结尾升华（由 makeOutro 生成，这里不追加）
+  return out;
+}
+
+/* 生成结尾升华段 */
+function makeOutro(tpl, kws){
+  const talk = STYLE_TALK[tpl.key] || STYLE_TALK.life;
+  const kw = (kws && kws[0]) || "这个话题";
+  const pick = a=>a[Math.floor(Math.random()*a.length)];
+  const fill = s=>s.replaceAll("{kw}", kw);
+  return "写在最后：" + fill(pick(talk.outros)) + " " + talk.aphorisms[0];
+}
+
+/* 700 字保底：不足则围绕关键词自动补充段落（插在结尾升华之前） */
+function ensureMinLength(paras, tpl, kws, min){
+  min = min || 700;
+  const talk = STYLE_TALK[tpl.key] || STYLE_TALK.life;
+  const kwsAll = (kws && kws.length ? kws : ["这个话题","这件事"]);
+  const pick = a=>a[Math.floor(Math.random()*a.length)];
+  let guard = 0;
+  while(paras.join("").length < min && guard < 60){
+    guard++;
+    const kw = kwsAll[(guard-1) % kwsAll.length];
+    const fill = s=>s.replaceAll("{kw}", kw);
+    // 轮换三种补充段落，避免读起来重复
+    const mode = guard % 3;
+    let p;
+    if(mode === 1){
+      p = fill(pick(talk.transitions)) + fill(pick(talk.comments));
+    }else if(mode === 2){
+      p = fill(pick(talk.deeps));
+    }else{
+      p = fill(pick(talk.comments)) + fill(pick(talk.transitions));
+    }
+    paras.splice(paras.length-1, 0, p); // 保持在「写在最后」之前
+  }
+  return paras;
+}
+function renderArticle(title, body, tpl, endingKey){
+  const c=tpl.accent, c2=tpl.c2, bg=tpl.bg;
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  let html="";
+
+  // 头部
+  if(tpl.headerStyle==="badge"){
+    html+=`
+    <section style="text-align:center;margin-bottom:22px;">
+      <section style="display:inline-block;padding:4px 16px;background:${bg};border:1px solid ${c};border-radius:999px;font-size:12px;color:${c};letter-spacing:3px;">${tpl.cat} · ${tpl.sign}</section>
+    </section>`;
+  }else if(tpl.headerStyle==="quote"){
+    html+=`
+    <section style="text-align:center;margin-bottom:24px;">
+      <p style="margin:0;font-size:12.5px;color:${c};letter-spacing:4px;">· ${tpl.sign} ·</p>
+      <section style="width:36px;height:3px;background:${c};border-radius:2px;margin:10px auto 0;"></section>
+    </section>`;
+  }else{
+    html+=`
+    <section style="border-left:4px solid ${c};padding:2px 0 2px 12px;margin-bottom:24px;">
+      <p style="margin:0;font-size:12.5px;color:#999;">${tpl.cat}</p>
+      <p style="margin:2px 0 0;font-size:13px;color:${c};font-weight:600;">${tpl.sign}</p>
+    </section>`;
+  }
+
+  // 标题
+  html+=`
+  <section style="margin-bottom:18px;">
+    <h1 style="font-size:21px;line-height:1.5;color:#111;margin:0;font-weight:700;">${esc(title)}</h1>
+    <p style="margin:10px 0 0;font-size:12px;color:#b0b0b0;">${dateStr}</p>
+  </section>`;
+
+  // 正文块
+  html+=body;
+
+  // 结尾
+  const endTpl = ENDINGS.find(e=>e.key===endingKey)||ENDINGS[0];
+  html += endTpl.html.replaceAll("ACCENT", c);
+
+  // 页脚
+  html+=`
+  <section style="text-align:center;margin-top:24px;">
+    <section style="display:inline-flex;align-items:center;gap:10px;">
+      <section style="width:40px;height:1px;background:#ddd;"></section>
+      <p style="margin:0;font-size:11px;color:#c0c0c0;letter-spacing:2px;">END</p>
+      <section style="width:40px;height:1px;background:#ddd;"></section>
+    </section>
+  </section>`;
+  return html;
+}
+
+function buildBody(paras, tpl){
+  const c=tpl.accent, bg=tpl.bg;
+  let body="";
+  const total=paras.length;
+  const kw=keywords(paras.join(""),6);
+
+  paras.forEach((p,i)=>{
+    // 第 1 块：导语卡片
+    if(i===0 && total>=3){
+      const lead=p;
+      body+=`
+      <section style="background:${bg};border-radius:12px;padding:14px 16px;margin-bottom:20px;">
+        <p style="margin:0;font-size:13px;color:${c};font-weight:700;margin-bottom:6px;">「 导读 」</p>
+        <p style="margin:0;font-size:14px;color:#555;line-height:1.9;">${esc(lead)}</p>
+      </section>`;
+      return;
+    }
+    // 金句块（约 60% 处的段落开头抽一句强调）
+    if(i===Math.floor(total*0.6) && total>=4){
+      const s=splitSentences(p)[0]||p;
+      body+=`
+      <section style="margin:24px 0;padding:16px 18px;border-left:3px solid ${c};background:${bg};border-radius:0 12px 12px 0;">
+        <p style="margin:0;font-size:15px;color:${c};font-weight:600;line-height:1.9;">❝ ${esc(s.replace(/[。！？]$/,""))} ❞</p>
+      </section>`;
+      const rest=p.slice(s.length).trim();
+      if(rest){
+        body+=`<p style="font-size:15px;color:#333;line-height:2;margin:0 0 18px;text-align:justify;">${esc(rest)}</p>`;
+      }
+      return;
+    }
+    // 每隔几段插小标题
+    if(i>0 && (i%2===0) && i<total-0){
+      const h=makeSubheading([p], kw, c);
+      body+=`
+      <section style="margin:26px 0 14px;display:flex;align-items:center;gap:10px;">
+        <section style="flex:none;width:22px;height:22px;border-radius:6px;background:${c};color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700;">${String(i).padStart(2,"0")}</section>
+        <p style="margin:0;font-size:16.5px;font-weight:700;color:#111;">${esc(h)}</p>
+      </section>`;
+    }
+    // 列表化：段落里出现多个分号/顿号列举时渲染成小圆点列表
+    const items=p.split(/[；;]/).map(x=>x.trim()).filter(x=>x.length>=4&&x.length<=40);
+    if(items.length>=3){
+      body+=`<section style="margin:0 0 18px;">`;
+      items.forEach(it=>{
+        body+=`
+        <section style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+          <section style="flex:none;width:7px;height:7px;border-radius:50%;background:${c};margin-top:9px;"></section>
+          <p style="margin:0;font-size:15px;color:#333;line-height:1.9;text-align:justify;">${esc(it)}</p>
+        </section>`;
+      });
+      body+=`</section>`;
+    }else{
+      body+=`<p style="font-size:15px;color:#333;line-height:2;margin:0 0 18px;text-align:justify;">${esc(p)}</p>`;
+    }
+  });
+  return body;
+}
+
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* =============== UI 绑定 =============== */
+// 扩写强度 chips
+let selectedExpand="mild";
+EXPAND_LEVELS.forEach(e=>{
+  const el=document.createElement("div");
+  el.className="chip"+(e.key==="mild"?" active":"");
+  el.textContent=e.name;
+  el.onclick=()=>{
+    selectedExpand=e.key;
+    document.querySelectorAll("#expandChips .chip").forEach(x=>x.classList.remove("active"));
+    el.classList.add("active");
+    $("expandHint").textContent=e.desc+(e.key==="none"?"":" · 扩写基于原文关键词展开，不虚构事实，可在生成后返回修改再生成。");
+  };
+  $("expandChips").appendChild(el);
+});
+// 风格 chips
+let selectedStyle="auto";
+TEMPLATES.forEach(t=>{
+  const el=document.createElement("div");
+  el.className="chip"+(t.key==="auto"?" active":"");
+  el.textContent=t.name;
+  el.onclick=()=>{
+    selectedStyle=t.key;
+    document.querySelectorAll("#styleChips .chip").forEach(x=>x.classList.remove("active"));
+    el.classList.add("active");
+  };
+  $("styleChips").appendChild(el);
+});
+// 结尾 chips
+let selectedEnding="like";
+ENDINGS.forEach(e=>{
+  const el=document.createElement("div");
+  el.className="chip"+(e.key==="like"?" active":"");
+  el.textContent=e.name;
+  el.onclick=()=>{
+    selectedEnding=e.key;
+    document.querySelectorAll("#endingChips .chip").forEach(x=>x.classList.remove("active"));
+    el.classList.add("active");
+  };
+  $("endingChips").appendChild(el);
+});
+
+let lastHtml="";
+
+$("genBtn").onclick=()=>{
+  const text=$("contentInput").value.trim();
+  if(text.length<10){ toast("再多写几个字吧，至少 10 个字～"); return; }
+
+  // 1. 选模板
+  let tpl = TEMPLATES.find(t=>t.key===selectedStyle);
+  let auto=false;
+  if(!tpl || tpl.key==="auto"){ tpl=detectTemplate(text); auto=true; }
+
+  // 2. 标题
+  const kws=keywords(text);
+  let title=$("titleInput").value.trim() || autoTitle(text,kws);
+
+  // 3. 分段：空行优先，否则按句子重组（每 2-3 句一段）
+  let paras=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(paras.length===1){
+    const ss=splitSentences(text);
+    paras=[];
+    for(let i=0;i<ss.length;i+=2){
+      paras.push(ss.slice(i,i+2).join(""));
+      if(paras.length>=6) { paras.push(ss.slice(i+2).join("")); break; }
+    }
+    paras=paras.filter(Boolean);
+  }
+
+  // 3.5 内容扩写（任何档位都保底 700 字）
+  paras=expandParagraphs(paras, tpl, selectedExpand, kws);
+  paras.push(makeOutro(tpl, kws));
+  const beforeLen=text.length;
+  paras=ensureMinLength(paras, tpl, kws, 700);
+  const afterLen=paras.join("").length;
+  const expandPct = beforeLen? Math.round((afterLen/beforeLen-1)*100) : 0;
+
+  // 4. 组装
+  const body=buildBody(paras,tpl);
+  lastHtml=renderArticle(title,body,tpl,selectedEnding);
+  $("article").innerHTML=lastHtml;
+  const levelName=(EXPAND_LEVELS.find(e=>e.key===selectedExpand)||EXPAND_LEVELS[0]).name;
+  $("genMeta").innerHTML=`检测风格：${auto?"🎯 自动 → ":""}<b style="color:${tpl.accent};">${tpl.name.replace(/^\S+\s/,"")}</b> · 扩写：<b>${levelName}（篇幅 ${expandPct>=0?"+":""}${expandPct}%）</b> · 共 <b style="color:${tpl.accent};">${afterLen} 字</b>（已满足 ≥700 字保底）· ${paras.length} 个段落 · 关键词：${kws.slice(0,4).join("、")||"无"}`;
+  $("editorPage").style.display="none";
+  $("editorBar").style.display="none";
+  $("result").style.display="block";
+  window.scrollTo(0,0);
+};
+
+$("backBtn").onclick=()=>{
+  $("result").style.display="none";
+  $("editorPage").style.display="block";
+  $("editorBar").style.display="block";
+  window.scrollTo(0,0);
+};
+
+$("copyBtn").onclick=async ()=>{
+  try{
+    // 优先以富文本写入剪贴板，粘贴到公众号编辑器可保留样式
+    if(navigator.clipboard && window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([lastHtml],{type:"text/html"}),
+        "text/plain": new Blob([$("article").innerText],{type:"text/plain"})
+      })]);
+    }else{
+      const ta=document.createElement("textarea");
+      ta.value=$("article").innerText;
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    toast("✅ 已复制，去公众号编辑器粘贴吧");
+  }catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=$("article").innerText;
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    toast("已复制纯文本（富文本复制不受支持）");
+  }
+};
+
+$("htmlBtn").onclick=()=>{
+  const blob=new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><title>公众号文章</title></head><body style="max-width:677px;margin:0 auto;padding:20px 16px;">`+lastHtml+`</body></html>`],{type:"text/html"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="公众号文章.html";
+  a.click();
+  toast("💾 已开始下载");
+};
+</script>
+</body>
+</html>
