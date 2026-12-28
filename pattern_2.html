@@ -20,7 +20,22 @@
             <p><a class="label" href="new_writing.html">WorkBuddy帮写</a></p>
         </dialog>
     </nav>
-        <h1>北京十一晋元中学公众号推文生成系统</h1>
-        <p class="important">THE POST GENERATE SYSTEM OF BNDSJY</p>
+    <h1>北京十一晋元中学公众号推文生成系统</h1>
+    <p class="important">THE POST GENERATE SYSTEM OF BNDSJY</p>
+    <input
+        id="search_for_sentences"
+        class="headers"
+    />
+    <script>
+        let sentences=[];
+        let html="";
+        let prompt=document.getElementById("search_for_sentences").value;
+        for(let i=0;i<sentences.length;i++){
+            if(prompt.includes(sentences[i])){
+                html+=`<p class="label">${sentences[i]}</p>`
+            }
+        }
+        return html;
+    </script>
     </body>
 </html>
