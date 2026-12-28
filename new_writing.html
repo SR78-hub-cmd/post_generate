@@ -39,19 +39,28 @@
     text-underline-offset:var(1);
     line-height:150%;
 }
+  /* ===== 新增：具体要求 ===== */
+  .req-section{margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+  .req-textarea{display:block;width:100%;min-height:82px;resize:vertical;border:1.5px solid #ecdab5;border-radius:12px;padding:11px 13px;background:#fffdf6;color:var(--ink);font-size:13px;line-height:1.7}
+  .req-textarea:focus{border-color:var(--warm);background:#fff}
+  .req-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .req-chip{border:1px solid #ecdfc4;background:#fff9ec;color:#8a6218;border-radius:99px;padding:5px 10px;font-size:10.5px}
+  .req-chip:hover{border-color:var(--warm)}
+  .req-note{margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.6;display:none}
+  .req-note.show{display:block;color:#6c5a2e}
   </style>
 </head>
 <body>
     <nav>
-        <a href="index.html"><img alt="HOME" src="BNDSJY.png" class="icon"/></a>
+        <a href="https://sr78-hub-cmd.github.io/post_generate/home.html"><img alt="HOME" src="https://sr78-hub-cmd.github.io/post_generate/BNDSJY.png" class="icon"/></a>
         <button class="label" popovertarget="option">素材库</button>
         <dialog id="option" popover>
-        <p><a href="pattern_1.html" class="label">|图片|</a></p>
-        <p><a href="pattern_2.html" class="label">|金句|</a></p>
+            <p><a href="https://sr78-hub-cmd.github.io/post_generate/pattern_1.html" class="label">|图片|</a></p>
+            <p><a href="https://sr78-hub-cmd.github.io/post_generate/pattern_2.html" class="label">|金句|</a></p>
         </dialog>
         <button class="label" popovertarget="AIfunction">AI工作台</button>
         <dialog id="AIfunction" popover>
-            <p><a class="label" href="公众号文章生成器.html">WorkBuddy润色</a></p>
+            <p><a class="label" href="index.html">WorkBuddy润色</a></p>
             <p><a class="label" href="check.html">Workbuddy评分</a></p>
             <p><a class="label" href="new_writing.html">WorkBuddy帮写</a></p>
         </dialog>
@@ -75,7 +84,7 @@
         <div class="eyebrow"><span data-icon="sparkles"></span> 让好内容，更快被看见</div>
         <h2>从一个想法，到一篇<em>好文章</em></h2>
         <p>输入文字与图片，智能扩写润色，选一种风格，即刻生成公众号推文。</p>
-        <div class="hero-actions"><button class="secondary-btn" id="chooseTemplateBtn"><span data-icon="layout"></span>开始创作 · 先选模板</button><a class="secondary-btn" id="reviewLink" href="/review"><span data-icon="file"></span>内容测评</a></div>
+        <div class="hero-actions"><button class="secondary-btn" id="chooseTemplateBtn"><span data-icon="layout"></span>开始创作 · 先选模板</button><a class="secondary-btn" id="reviewLink" href="check.html"><span data-icon="file"></span>内容测评</a></div>
       </div>
       <div class="hero-note"><span data-icon="shield"></span><div>内容自动保存在本机<br>你的创作，只属于你</div></div>
     </section>
@@ -102,6 +111,14 @@
             <div><strong>添加图片</strong><span>点击上传 · 自动插入正文 · 最多 6 张</span></div>
           </label>
           <input class="hidden" type="file" id="imageInput" accept="image/*" multiple />
+
+          <!-- 新增：具体要求 -->
+          <div class="req-section">
+            <div class="field-label"><span>✨ 具体要求（可选 · 自定义润写方向）</span><span id="reqLen">0 / 500</span></div>
+            <textarea class="req-textarea" id="requirementInput" maxlength="500" placeholder="告诉 WorkBuddy 你想怎么改，例如：面向家长，语气正式亲切，突出校园科技节，控制在 900 字以内，不要网络流行语…"></textarea>
+            <div class="req-presets" id="reqPresets"></div>
+            <div class="req-note" id="reqNote"></div>
+          </div>
 
           <div class="tool-section">
             <div class="field-label"><span>智能创作</span><span class="ai-status" id="aiStatus">本地规则引擎</span></div>
@@ -428,6 +445,33 @@
       expand:'请扩写以下公众号文章素材，保留原意，增加具体细节、过渡句和一个小标题，语气自然，不要空话。直接输出扩写后的正文。',
       polish:'请润色以下公众号文章，修正语病和标点，优化表达节奏，使文字流畅、有感染力，保留核心信息。直接输出润色后的正文。'
     };
+    /* ===== 新增：具体要求（本地规则解析 + AI 提示词注入）===== */
+    const REQ_CHIPS=['面向家长，语气正式亲切','面向学生，活泼有感染力','重点突出校园活动','控制在 900 字以内','不要小标题','不要网络流行语','不要结尾互动'];
+    function getRequirement(){return ($('#requirementInput').value||'').trim()}
+    function applyReqToLocal(out, req){
+      if(!req) return out;
+      const segs=req.match(/(?:不要|不用|避免|不加|去掉)[^，。；;！!\n]{0,14}/g)||[];
+      const hasBan=keys=>segs.some(s=>keys.some(k=>s.includes(k)));
+      const formal=/正式|庄重|严肃|官方|严谨/.test(req);
+      const audience=(req.match(/面向(家长|学生|同学|老师|教师|新生|校友)/)||[])[1]||'';
+      const callMap={家长:'各位家长朋友',学生:'亲爱的同学们',同学:'亲爱的同学们',老师:'各位老师',教师:'各位老师',新生:'亲爱的新同学',校友:'亲爱的校友'};
+      if(formal) out=out.replace(/我觉得|其实|然后|但是|所以|但是/g,m=>({'但是':'但','所以':'因此','然后':'随后'}[m]||''));
+      if(hasBan(['小标题'])) out=out.replace(/^#{2,3}\s*.+$/gm,'');
+      if(hasBan(['金句','引用'])) out=out.replace(/^>\s*.+$/gm,'');
+      if(hasBan(['结尾互动','互动引导','点赞','留言','关注'])) out=out.split('\n').filter(l=>!/欢迎在评论区|点赞|关注我/.test(l)).join('\n');
+      if(hasBan(['网络流行语','流行语','口语'])) out=out.replace(/yyds|绝绝子|破防|家人们|氛围感/g,'');
+      if(audience && callMap[audience]) out=`${callMap[audience]}：\n\n`+out;
+      const lm=req.match(/(\d{2,5})\s*字(?:以内|以下|左右)?/);
+      if(lm && /不超过|以内|以下|控制在/.test(req)){
+        const max=parseInt(lm[1],10);
+        if(max>=100 && out.length>max){
+          const cut=out.slice(0,max);
+          const last=Math.max(cut.lastIndexOf('。'),cut.lastIndexOf('\n'));
+          out=(last>max*0.7?cut.slice(0,last+1):cut)+'…';
+        }
+      }
+      return out.replace(/\n{3,}/g,'\n\n').trim();
+    }
     function localExpand(text){
       const clean=text.trim();if(!clean)return '';
       const sentences=clean.split(/(?<=[。！？!?])/).filter(s=>s.trim());const topic=sentences[0].replace(/[。！？!?]$/,'').slice(0,36);
@@ -462,7 +506,7 @@
     async function callAI(action){
       const cfg=await getAISettings();if(!cfg.endpoint)return null;
       if(!cfg.key)throw new Error('请先在设置中填写 API Key');
-      const prompt=localPrompts[action];const response=await fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${cfg.key}`},body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:'你是专业的中文公众号编辑。输出仅包含文章正文，使用自然段和必要的 Markdown 二级标题，不要解释。'},{role:'user',content:`${prompt}\n\n${state.text}`}],temperature:.75})});
+      const prompt=localPrompts[action];const req=getRequirement();const reqBlock=req?`\n\n【用户的具体要求，必须逐条严格执行】\n${req}`:'';const response=await fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${cfg.key}`},body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:'你是专业的中文公众号编辑。输出仅包含文章正文，使用自然段和必要的 Markdown 二级标题，不要解释。'},{role:'user',content:`${prompt}${reqBlock}\n\n${state.text}`}],temperature:.75})});
       if(!response.ok){const detail=await response.text();throw new Error(`AI 接口请求失败（${response.status}）${detail.slice(0,80)}`)}
       const data=await response.json();const content=data.choices?.[0]?.message?.content;if(!content)throw new Error('AI 接口未返回有效内容');return content.trim();
     }
@@ -477,7 +521,7 @@
       if(action==='title'){showResult('title',localTitles(state.text).join('\n'));return}
       if(action==='outline'){showResult('outline',localOutline(state.text));return}
       const btn=$(`[data-action="${action}"]`);btn.classList.add('loading');btn.disabled=true;$('#busyOverlay').classList.add('show');$('#busyText').textContent=action==='expand'?'正在扩展你的思路…':'正在打磨文字表达…';
-      try{const aiResult=await callAI(action);const result=aiResult||(action==='expand'?localExpand(state.text):localPolish(state.text));showResult(action,result);toast(aiResult?'AI 处理完成':'已生成本地优化建议')}
+      try{const aiResult=await callAI(action);const result=aiResult||applyReqToLocal(action==='expand'?localExpand(state.text):localPolish(state.text),getRequirement());showResult(action,result);toast(aiResult?'AI 处理完成':'已生成本地优化建议（含具体要求）')}
       catch(e){toast(e.message||'处理失败，请检查接口设置')}
       finally{btn.classList.remove('loading');btn.disabled=false;$('#busyOverlay').classList.remove('show')}
     }
@@ -624,6 +668,19 @@
     $('#resultContent').addEventListener('click',e=>{const btn=e.target.closest('[data-title-index]');if(!btn)return;const title=btn.textContent.trim();state.title=title;$('#titleInput').value=title;renderPreview();setDirty();toast('标题已应用')});
     $('#applyResult').addEventListener('click',()=>{if(!state.pendingResult)return;state.text=state.pendingResult;$('#contentInput').value=state.text;renderPreview();setDirty();toast('已应用到正文');$('#resultBox').classList.remove('show');state.pendingResult=null});
     $('#clearBtn').addEventListener('click',()=>{if(!state.title&&!state.text&&!state.images.length)return;if(confirm('确定清空当前草稿吗？此操作不可撤销。')){state.title='';state.text='';state.images=[];$('#titleInput').value='';$('#contentInput').value='';renderImages();renderPreview();saveDraft();$('#resultBox').classList.remove('show');toast('草稿已清空')}});
+    // 新增：具体要求输入与快捷标签
+    $('#requirementInput').addEventListener('input',()=>{
+      const v=$('#requirementInput').value;
+      $('#reqLen').textContent=v.length+' / 500';
+      const note=$('#reqNote');
+      note.textContent=v.trim()?'要求已生效：本地模式自动识别受众、语气、字数上限与禁用项；配置 AI 接口后可按原文精准执行。':'';
+      note.classList.toggle('show',!!v.trim());
+    });
+    REQ_CHIPS.forEach(t=>{
+      const b=document.createElement('button');b.type='button';b.className='req-chip';b.textContent='＋ '+t;
+      b.onclick=()=>{const ta=$('#requirementInput');ta.value=ta.value.trim()?(ta.value.trim()+'；'+t):t;ta.dispatchEvent(new Event('input'))};
+      $('#reqPresets').appendChild(b);
+    });
     $('#settingsBtn').addEventListener('click',()=>{loadSettings();openModal('settingsModal')});
     $('#saveSettings').addEventListener('click',()=>{localStorage.setItem('moxie-endpoint',$('#endpointInput').value.trim());sessionStorage.setItem('moxie-key',$('#apiKeyInput').value.trim());localStorage.setItem('moxie-model',$('#modelInput').value.trim()||'gpt-4o-mini');updateModeTag();closeModal('settingsModal');toast('设置已保存')});
     $('#resetSettings').addEventListener('click',()=>{localStorage.removeItem('moxie-endpoint');sessionStorage.removeItem('moxie-key');localStorage.setItem('moxie-model','gpt-4o-mini');$('#endpointInput').value='';$('#apiKeyInput').value='';$('#modelInput').value='gpt-4o-mini';updateModeTag();toast('已恢复本地创作模式')});
